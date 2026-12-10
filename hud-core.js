@@ -8,7 +8,7 @@
 // user. They are automatically activated and called by Spaceport.
 
 // For more information on HUD-CORE's features, see the documentation:
-// https://spaceport.com.co/docs/launchpad#hud-core
+// https://spaceport.sh/docs/launchpad#including-hud-core
 
 
 //
