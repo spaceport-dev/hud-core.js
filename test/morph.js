@@ -415,6 +415,37 @@ atest('a genuinely new node is still wired up by the observer', async function()
 })
 
 
+atest('whitespace around a binding is not sent to the server', async function() {
+    var host = mk()
+    host.innerHTML = '<div on-click=" /!/lp/bind?launch=L1&uuid=U1 \n">go</div>'
+    await tick(30)
+
+    var el = host.firstElementChild
+    eq(el.getAttribute('lp-uuid'), '/!/lp/bind?launch=L1&uuid=U1', 'lp-uuid')
+
+    fetchCalls.length = 0
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await tick(30)
+
+    eq(fetchCalls.length, 1, 'action fires once')
+    eq(fetchCalls[0].url, '/!/lp/bind', 'endpoint')
+    eq(fetchCalls[0].body.launch, 'L1', 'launch')
+    eq(fetchCalls[0].body.uuid, 'U1', 'uuid')
+})
+
+atest('whitespace around a binding survives a morph trimmed, and releases the old one', async function() {
+    var host = mk('<div on-click=" /!/lp/bind?launch=L1&uuid=OLD ">go</div>')
+    await tick(30)
+
+    fetchCalls.length = 0
+    morphInner(host, '<div on-click=" /!/lp/bind?launch=L1&uuid=NEW ">go</div>')
+
+    eq(host.firstElementChild.getAttribute('lp-uuid'), '/!/lp/bind?launch=L1&uuid=NEW', 'lp-uuid')
+    eq(fetchCalls.length, 1, 'one release')
+    eq(fetchCalls[0].body.uuids[0], '/!/lp/bind?launch=L1&uuid=OLD', 'released uuid')
+})
+
+
 // Report
 async function report() {
     for (var i = 0; i < asyncTests.length; i++) {

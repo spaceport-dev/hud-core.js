@@ -1,4 +1,4 @@
-// HUD-CORE v1.3.0
+// HUD-CORE v1.3.1
 
 // This file enabled web-HUD features for Launchpad, the reative
 // templating engine for Spaceport. Include this file in your
@@ -857,7 +857,7 @@ function syncBindingUUID(oldEl, pass) {
 
     for (let i = 0; i < builtInEvents.length; i++) {
         if (oldEl.hasAttribute(builtInEvents[i])) {
-            endpoint = oldEl.getAttribute(builtInEvents[i])
+            endpoint = getEndpoint(oldEl, builtInEvents[i].substring(3))
             break
         }
     }
@@ -1145,10 +1145,18 @@ function getTargetElement(event) {
 }
 
 
+// Reads the endpoint from an on-* attribute, or null without one. Whitespace
+// around it, as in on-click=" ${ _{ save() } } ", is not part of the binding.
+function getEndpoint(element, eventName) {
+    const endpoint = element.getAttribute('on-' + eventName)
+    return endpoint == null ? null : endpoint.trim()
+}
+
+
 // Binds functionality for on-* attribute
 function setupOnAttribute(eventName, element) {
     // Determine the ENDPOINT
-    const endpoint = element.getAttribute('on-' + eventName)
+    const endpoint = getEndpoint(element, eventName)
     if (endpoint == null) { return }
 
     element.setAttribute('lp-uuid', endpoint.replace('/!/lp/bind?uuid=', ''))
@@ -1163,7 +1171,7 @@ function setupOnAttribute(eventName, element) {
     // rather than captured here: an element that survives a morph keeps this one
     // listener while the server hands it a fresh uuid on every render.
     element.addEventListener(eventName, event => {
-        const current = element.getAttribute('on-' + eventName)
+        const current = getEndpoint(element, eventName)
 
         // The server can also drop an on-* attribute from a node that stays on
         // the page. With it gone there is no action left to fire.
